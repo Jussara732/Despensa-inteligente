@@ -1,0 +1,137 @@
+Código do Protótipo "Despensa Inteligente"
+IDE:  Visual Studio Code
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Despensa Inteligente</title>
+    <style>
+        /* CSS - Para dar estilo à página */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff; /* Azul muito claro */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 500px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .form-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input[type="text"], input[type="date"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #28a745; /* Verde */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #218838; /* Verde mais escuro */
+        }
+        #lista-alimentos {
+            list-style-type: none;
+            padding: 0;
+        }
+        #lista-alimentos li {
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        /* Classes para destacar itens com validade próxima */
+        .expira-em-breve {
+            background-color: #fff3cd; /* Amarelo */
+            border-left: 5px solid #ffc107;
+        }
+        .expirado {
+            background-color: #f8d7da; /* Vermelho */
+            border-left: 5px solid #dc3545;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Despensa Inteligente</h1>
+        
+        <div class="form-input">
+            <input type="text" id="nome-alimento" placeholder="Nome do Alimento">
+            <input type="date" id="data-validade">
+            <button onclick="adicionarAlimento()">Adicionar</button>
+        </div>
+        
+        <h2>Meus Alimentos</h2>
+        <ul id="lista-alimentos">
+            </ul>
+    </div>
+    <script>
+        // JavaScript - A lógica do aplicativo
+        
+        // Função para adicionar um novo alimento à lista
+        function adicionarAlimento() {
+            // 1. Obter os valores dos campos de input
+            const nomeInput = document.getElementById("nome-alimento");
+            const dataInput = document.getElementById("data-validade");
+            const lista = document.getElementById("lista-alimentos");
+            const nome = nomeInput.value;
+            const dataValidade = dataInput.value;
+            // 2. Verificar se ambos os campos foram preenchidos
+            if (nome === "" || dataValidade === "") {
+                alert("Por favor, preencha o nome e a data de validade.");
+                return; // Para a execução da função se os campos estiverem vazios
+            }
+            // 3. Criar um novo item para a lista (<li>)
+            const novoItem = document.createElement("li");
+            // Formatar a data para o formato brasileiro (dd/mm/yyyy)
+            const dataObj = new Date(dataValidade);
+            // Adiciona 1 dia à data para corrigir problemas de fuso horário na exibição
+            dataObj.setDate(dataObj.getDate() + 1);
+            const dataFormatada = dataObj.toLocaleDateString("pt-BR");
+            // 4. Adicionar o texto ao novo item
+            novoItem.innerHTML = `<span>${nome}</span> <span>Validade: ${dataFormatada}</span>`;
+            // 5. Verificar a data de validade e adicionar uma classe de estilo se necessário
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0); // Zera as horas para comparar apenas os dias
+            const diffEmDias = (dataObj.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24);
+            if (diffEmDias < 0) {
+                novoItem.classList.add("expirado"); // Adiciona a classe CSS "expirado"
+            } else if (diffEmDias <= 7) {
+                novoItem.classList.add("expira-em-breve"); // Adiciona a classe "expira-em-breve"
+            }
+            // 6. Adicionar o novo item à lista na página
+            lista.appendChild(novoItem);
+            // 7. Limpar os campos de input para a próxima inserção
+            nomeInput.value = "";
+            dataInput.value = "";
+
+        }
+    </script>
+</body>
+</html>
+
